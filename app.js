@@ -24,7 +24,7 @@ const nicheRpmBenchmarks = [
 const youtubeNicheGrowthMonthly = {
   'Tech & AI':.017,'Gaming & Esports':.015,'Beauty & Skincare':.004,'Fitness & Wellness':0,
   'Personal Finance':.004,'Food & Cooking':.018,'Travel':.015,'Education':.015,
-  'Music':.004,'Fashion':.004,'Comedy':.022,'Home & DIY':.022,'Parenting':.015,
+  'Music':.004,'Movies & TV':.015,'Dance & Choreography':.015,'Fashion':.004,'Comedy':.022,'Home & DIY':.022,'Parenting':.015,
   'Sports':.043,'Business & Entrepreneurship':.011,'Lifestyle':.015,'Photography':.015,
   'Automotive':.015,'Books & Reading':.015,'Pets':.035
 };
@@ -33,13 +33,67 @@ function format(n) {
   return new Intl.NumberFormat('en-US',{notation:n>=100000?'compact':'standard',maximumFractionDigits:1}).format(n);
 }
 
+function inferContentNiche(text){
+  const groups=[
+    ['Tech & AI',['technology','tech','artificial intelligence','ai','gadget','software','coding','programming','computer','robot','app']],
+    ['Gaming & Esports',['gameplay','gaming','video game','gta','fortnite','minecraft','roblox','esports','playstation','xbox','ps5','nintendo']],
+    ['Beauty & Skincare',['skincare','skin care','makeup','beauty','cream','moisturizer','lotion','serum','cosmetic','haircare']],
+    ['Fitness & Wellness',['workout','fitness','gym','exercise','wellness','training','health','yoga']],
+    ['Personal Finance',['personal finance','budget','investing','finance','saving money','stocks','debt','money']],
+    ['Food & Cooking',['recipe','cooking','cook','food','baking','bake','meal','kitchen','restaurant','ingredient','pasta','sauce','dish']],
+    ['Travel',['travel','trip','vacation','itinerary','hotel','destination','flight','tourism']],
+    ['Education',['lesson','tutorial','explain','history','science','learn','study','school','teaching']],
+    ['Music',['song','music','guitar','piano','singing','cover','band','instrument']],
+    ['Movies & TV',['movie','film','cinema','tv show','television','actor','actress','series','episode']],
+    ['Dance & Choreography',['dance','dancing','choreography','choreographer']],
+    ['Fashion',['fashion','outfit','clothes','clothing','style','wardrobe','dress']],
+    ['Comedy',['comedy','funny','joke','skit','prank','humor','standup']],
+    ['Home & DIY',['diy','craft','woodworking','home repair','renovation','handmade','decor','furniture']],
+    ['Parenting',['parenting','parent','baby','toddler','childcare','mom life','dad life']],
+    ['Sports',['sports','soccer','football','basketball','baseball','tennis','cricket','match','athlete']],
+    ['Business & Entrepreneurship',['business','entrepreneur','startup','marketing','company','small business','sales']],
+    ['Lifestyle',['lifestyle','daily routine','routine','day in my life','vlog']],
+    ['Photography',['photography','photographer','camera','photo','portrait','lens']],
+    ['Automotive',['automotive','car','cars','vehicle','truck','motorcycle','motorbike','engine','driving']],
+    ['Books & Reading',['book','books','reading','novel','author','literature','book review']],
+    ['Pets',['pets','pet','dog','dogs','cat','cats','puppy','kitten','animal']]
+  ];
+  const value=text.toLowerCase();
+  const matches=groups.map(([niche,words])=>({niche,score:words.reduce((score,word)=>score+(new RegExp(`\\b${word}\\b`,'i').test(value)?1:0),0)}));
+  const best=matches.sort((a,b)=>b.score-a.score)[0];
+  return best?.score ? best.niche : 'General';
+}
+
+function createDemoAnalysis(text,platform,frequency){
+  const niche=inferContentNiche(text);
+  const topic=text.trim().split(/[\n.!?]/)[0].slice(0,64) || 'your content';
+  const gaming=niche==='Gaming & Esports';
+  const tagWords=(text.toLowerCase().match(/[a-z0-9]+/g) || []).filter(word=>word.length>2).slice(0,2);
+  const topicTags=tagWords.map(word=>`#${word}`);
+  const nicheTag=niche==='General'?'#creator':`#${niche.replace(/[^a-z0-9]/gi,'')}`;
+  return {
+    detectedNiche:niche,
+    demo:true,
+    titles:gaming
+      ? [`${topic}: Best Gameplay Moments`,`Can You Beat This ${topic} Challenge?`,`What Happened in This ${topic} Run?`]
+      : [`${topic}: A ${niche} Idea Worth Sharing`,`What to Know About ${topic}`,`One Useful ${niche} Takeaway from ${topic}`],
+    hooks:gaming
+      ? ['Open on the most exciting gameplay moment, then reveal how you got there.','Show the challenge and the result without a long intro.','Ask viewers what they would try next in the game.']
+      : ['Lead with the clearest result or most useful detail.','Open with a question the intended audience would ask.','Show one concrete example before explaining the takeaway.'],
+    caption:`${topic} — share the most useful or entertaining moment first, then invite viewers to respond.`,
+    hashtags:[...new Set([...topicTags,nicheTag,'#creatortips','#shorts'])].slice(0,5),
+    thumbnail:gaming?'Use a clear gameplay frame, a visible focal point, and a few readable words.':'Use one clear focal point, strong contrast, and a few readable words.',
+    structure:gaming?'Cold open gameplay moment → quick setup → challenge or payoff → one question for viewers.':'Opening → main idea → one example → takeaway → one clear call to action.',
+    posting:`For ${platform}, test a consistent schedule around your audience's active hours. Your current plan is ${frequency} uploads per week.`
+  };
+}
+
 function BrandMark(){
   return <span className="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M20 7v4" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/><circle cx="20" cy="5.5" r="2" fill="currentColor"/><rect x="9.5" y="12" width="21" height="19" rx="7" stroke="currentColor" strokeWidth="1.8"/><path d="M6.5 19v5M33.5 19v5" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/><circle cx="16" cy="20" r="1.7" fill="currentColor"/><circle cx="24" cy="20" r="1.7" fill="currentColor"/><path d="M16 25c1.2 1.3 2.5 2 4 2s2.8-.7 4-2" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></svg></span>;
 }
 
 function App(){
   const [entered,setEntered] = useState(false);
-  const [customNiche,setCustomNiche] = useState(false);
   const [mobileNav,setMobileNav] = useState(false);
   const [active,setActive] = useState('Dashboard');
   const [metrics,setMetrics] = useState({platform:'YouTube',niche:'Tech & AI',followers:125000,views:42000,monthlyViews:1260000,engagement:4.8,frequency:3,rpm:2.33,revenue:2935.8,target:25,timeframe:30});
@@ -48,6 +102,8 @@ function App(){
   const [analyzed,setAnalyzed]=useState(false);
   const [content,setContent]=useState('');
   const [analysis,setAnalysis]=useState(null);
+  const [analyzing,setAnalyzing]=useState(false);
+  const [analysisError,setAnalysisError]=useState('');
 
   const growth = useMemo(()=>{
     const platformFactor={'YouTube':.95,'Instagram':1.08,'Facebook':.82,'Facebook Live':.84,'TikTok':1.16,'X (Twitter)':1,'Twitch':1.04,'Kick':1.05,'Rumble':.9}[metrics.platform] ?? 1;
@@ -62,8 +118,8 @@ function App(){
   },[metrics]);
 
   const nav=['Dashboard','Analytics','Trending Ideas','Growth Predictor','Revenue Calculator','Content Analyzer'];
-  const nicheOptions=['Tech & AI','Gaming & Esports','Beauty & Skincare','Fitness & Wellness','Personal Finance','Food & Cooking','Travel','Education','Music','Fashion','Comedy','Home & DIY','Parenting','Sports','Business & Entrepreneurship','Lifestyle','Photography','Automotive','Books & Reading','Pets'];
-  const nicheBenchmarkMap={'Tech & AI':'Gadgets & Tech','Gaming & Esports':'Gaming','Beauty & Skincare':'Lifestyle','Fitness & Wellness':'Health & Sport','Personal Finance':'Business & Finance','Food & Cooking':'Food & Cooking','Travel':'Lifestyle','Education':'Education & Science','Music':'Music','Fashion':'Lifestyle','Comedy':'Entertainment','Home & DIY':'Crafting & Handmade','Parenting':'Lifestyle','Sports':'Health & Sport','Business & Entrepreneurship':'Business & Finance','Lifestyle':'Lifestyle','Photography':'Gadgets & Tech','Automotive':'Transport','Books & Reading':'Education & Science','Pets':'Lifestyle'};
+  const nicheOptions=['Tech & AI','Gaming & Esports','Beauty & Skincare','Fitness & Wellness','Personal Finance','Food & Cooking','Travel','Education','Music','Movies & TV','Dance & Choreography','Fashion','Comedy','Home & DIY','Parenting','Sports','Business & Entrepreneurship','Lifestyle','Photography','Automotive','Books & Reading','Pets'];
+  const nicheBenchmarkMap={'Tech & AI':'Gadgets & Tech','Gaming & Esports':'Gaming','Beauty & Skincare':'Lifestyle','Fitness & Wellness':'Health & Sport','Personal Finance':'Business & Finance','Food & Cooking':'Food & Cooking','Travel':'Lifestyle','Education':'Education & Science','Music':'Music','Movies & TV':'Entertainment','Dance & Choreography':'Entertainment','Fashion':'Lifestyle','Comedy':'Entertainment','Home & DIY':'Crafting & Handmade','Parenting':'Lifestyle','Sports':'Health & Sport','Business & Entrepreneurship':'Business & Finance','Lifestyle':'Lifestyle','Photography':'Gadgets & Tech','Automotive':'Transport','Books & Reading':'Education & Science','Pets':'Lifestyle'};
 
   function update(k,v){setMetrics(m=>({...m,[k]:v}));}
   function updateRpm(value){setRpm(value);setMetrics(m=>({...m,rpm:value}));}
@@ -77,19 +133,39 @@ function App(){
   }
   function analyze(){setAnalyzed(true);setActive('Dashboard');window.scrollTo({top:0,behavior:'smooth'});}
 
-  function analyzeContent(){
-    if(!content.trim()) return;
-    const niche=metrics.niche;
-    setAnalysis({
-      titles:[`I Tried This ${niche} Hack (The Results Surprised Me)`,`Stop Doing ${niche} the Hard Way`,`${niche}: 5 Things Nobody Tells You`],
-      hooks:['Open with the strongest result or contradiction in the first 3 seconds.','Ask a specific question the audience is already searching for.','Show a 2-second visual proof before explaining.'],
-      caption:`A concise ${niche} insight, one useful takeaway, and a clear question for comments. Keep the first line curiosity-led and avoid keyword stuffing.`,
-      hashtags:[`#${niche.replace(/[^a-z0-9]/gi,'')}`,'#creatortips','#growth','#trending','#learnwithme'],
-      thumbnail:'Use 2–4 words, a clear face or product close-up, strong contrast, and only one visual focal point.',
-      structure:'Hook (0–3 sec) → proof (3–8 sec) → three beats → payoff → one specific call to action.',
-      posting:`Test ${metrics.frequency} consistent uploads and post during your audience's strongest 2-hour window; use verified platform insights rather than generic global averages.`,
-    });
+  async function analyzeContent(){
+    if(!content.trim() || analyzing) return;
+    setAnalyzing(true);
+    setAnalysisError('');
+    setAnalysis(null);
+    const detectedNiche=inferContentNiche(content);
+    if(detectedNiche!=='General'){
+      updateNiche(detectedNiche);
+    }
+    try{
+      const response=await fetch('/api/analyze',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({content:content.trim(),platform:metrics.platform})
+      });
+      const responseText=await response.text();
+      let result;
+      try{
+        result=JSON.parse(responseText);
+      }catch{
+        throw new Error(response.status===404 || response.status===405
+          ? 'The static server cannot run the analyzer API. Stop Live Server, run "npm.cmd run dev", then open the Wrangler URL shown in the terminal.'
+          : `Analyzer returned an unexpected response (HTTP ${response.status}).`);
+      }
+      if(!response.ok) throw new Error(result.error || 'Analysis failed.');
+      setAnalysis({...result,detectedNiche});
+    }catch{
+      setAnalysis(createDemoAnalysis(content,metrics.platform,metrics.frequency));
+    }finally{
+      setAnalyzing(false);
+    }
   }
+
 
   const projectedFollowers=Math.round(metrics.followers*(1+growth));
   const projectedViews=Math.round(metrics.monthlyViews*(1+growth));
@@ -188,7 +264,7 @@ function App(){
             <SectionTitle title="Growth inputs" kicker="Interactive analysis"/>
             <div className="grid grid-cols-2 gap-3">
               <label className="text-xs text-slate-400">Platform<select className="field mt-1" value={metrics.platform} onChange={e=>{const platform=e.target.value;update('platform',platform);if(platform==='YouTube')updateNiche(metrics.niche);}}>{['YouTube','Instagram','TikTok','X (Twitter)','Twitch','Kick','Facebook','Facebook Live','Rumble'].map(x=><option key={x}>{x}</option>)}</select></label>
-              <label className="text-xs text-slate-400">Niche<select className="field mt-1" value={customNiche?'Custom':metrics.niche} onChange={e=>{const value=e.target.value;if(value==='Custom'){setCustomNiche(true);update('niche','');}else{setCustomNiche(false);updateNiche(value);}}}>{nicheOptions.map(niche=><option key={niche} value={niche}>{niche}</option>)}<option value="Custom">Custom niche…</option></select>{customNiche&&<input className="field mt-2" autoFocus placeholder="Type your niche" value={metrics.niche} onChange={e=>update('niche',e.target.value)} />}</label>
+              <label className="text-xs text-slate-400">Niche<select className="field mt-1" value={metrics.niche} onChange={e=>updateNiche(e.target.value)}>{nicheOptions.map(niche=><option key={niche} value={niche}>{niche}</option>)}</select></label>
             </div>
             {[
               ['followers','Followers / subscribers',0,1000000,1000],
@@ -227,7 +303,7 @@ function App(){
                   <Line type="monotone" dataKey="followers" stroke="#cbd5e1" strokeWidth={2}/>
                 </AreaChart>
               </ResponsiveContainer>
-              {metrics.platform==='YouTube'&&<div className="text-[10px] text-slate-500 leading-relaxed">YouTube niche medians are directional: 2,642 channels tracked for about 12 days in late 2026, converted to monthly rates. Unlisted custom niches use the sample-wide median. <a className="text-red-300 hover:underline" href="https://returbe.com/blog/fastest-growing-youtube-niches" target="_blank" rel="noreferrer">Source and method</a>.</div>}
+              {metrics.platform==='YouTube'&&<div className="text-[10px] text-slate-500 leading-relaxed">YouTube niche medians are directional: 2,642 channels tracked for about 12 days in late 2026, converted to monthly rates. Unlisted niches use the sample-wide median. <a className="text-red-300 hover:underline" href="https://returbe.com/blog/fastest-growing-youtube-niches" target="_blank" rel="noreferrer">Source and method</a>.</div>}
             </div>
             {analyzed&&<div className="mt-4 text-xs text-emerald-300">✓ Analysis updated using your latest inputs. Estimates are directional and uncertain.</div>}
           </div>
@@ -314,11 +390,12 @@ function App(){
           <div className="grid lg:grid-cols-[.8fr_1.2fr] gap-5">
             <div className="glass card p-5">
               <textarea className="field min-h-[180px]" placeholder="Paste a content URL or describe the post/video..." value={content} onChange={e=>setContent(e.target.value)} />
-              <div className="text-xs text-slate-500 mt-2">Demo analyzer runs locally. No content is sent to an external AI service unless you connect an approved backend.</div>
-              <button onClick={analyzeContent} disabled={!content.trim()} className="accent w-full mt-4 py-3 rounded-xl font-bold disabled:opacity-40">Analyze Content</button>
+              <button onClick={analyzeContent} disabled={!content.trim()||analyzing} className="accent w-full mt-4 py-3 rounded-xl font-bold disabled:opacity-40">{analyzing?'Analyzing...':'Analyze Content'}</button>
+              {analysisError&&<p role="alert" className="text-sm text-red-300 mt-3">{analysisError}</p>}
             </div>
             <div className="glass card p-5">
               {!analysis?<div className="h-full min-h-[260px] grid place-items-center text-slate-500 text-sm">Add content to generate improvement recommendations.</div>:<div className="grid md:grid-cols-2 gap-4 text-sm">
+                <div className="md:col-span-2 text-xs text-slate-400">Detected niche: <b className="text-red-300">{analysis.detectedNiche}</b>{analysis.demo&&<span> · Local demo suggestions</span>}{metrics.platform==='YouTube'?' · dashboard niche, RPM and growth estimate updated':' · dashboard niche updated'}</div>
                 <div><b className="text-red-300">Better titles</b><ul className="mt-2 space-y-2 text-slate-300">{analysis.titles.map(x=><li key={x}>• {x}</li>)}</ul></div>
                 <div><b className="text-red-300">Stronger hooks</b><ul className="mt-2 space-y-2 text-slate-300">{analysis.hooks.map(x=><li key={x}>• {x}</li>)}</ul></div>
                 <div><b className="text-red-300">Caption direction</b><p className="mt-2 text-slate-300">{analysis.caption}</p></div>
