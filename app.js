@@ -55,7 +55,30 @@ function inferContentNiche(text){
     ['Lifestyle',['lifestyle','daily routine','routine','day in my life','vlog']],
     ['Photography',['photography','photographer','camera','photo','portrait','lens']],
     ['Automotive',['automotive','car','cars','vehicle','truck','motorcycle','motorbike','engine','driving']],
-    ['Books & Reading',['book','books','reading','novel','author','literature','book review','wimpy kid','diary of a wimpy kid','greg heffley','jeff kinney','graphic novel','comic book','book series']],
+    
+['Books & Reading',[
+  'book','books','reading','novel','author','literature','book review',
+  'wimpy kid','diary of a wimpy kid','greg heffley','jeff kinney',
+  'harry potter','j k rowling','hermione','hogwarts',
+  'percy jackson','rick riordan',
+  'the hunger games','suzanne collins',
+  'twilight','stephenie meyer',
+  'the lord of the rings','j r r tolkien',
+  'the hobbit','game of thrones','george r r martin',
+  'diary of a wimpy kid','dork diaries','dog man',
+  'charlie and the chocolate factory','roald dahl',
+  'matilda','the fault in our stars','john green',
+  'it ends with us','colleen hoover',
+  'atomic habits','james clear',
+  'rich dad poor dad','robert kiyosaki',
+  'think and grow rich','the alchemist','paulo coelho',
+  'self help books','fiction','nonfiction','fantasy',
+  'mystery novel','romance novel','thriller',
+  'comic book','graphic novel','manga','booktok',
+  'book haul','reading challenge','book recommendations',
+  'book series','book summary'
+]]
+,
     ['Pets',['pets','pet','dog','dogs','cat','cats','puppy','kitten','animal']]
   ];
   const value=text.toLowerCase();
