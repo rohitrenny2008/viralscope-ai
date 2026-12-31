@@ -55,7 +55,7 @@ function inferContentNiche(text){
     ['Lifestyle',['lifestyle','daily routine','routine','day in my life','vlog']],
     ['Photography',['photography','photographer','camera','photo','portrait','lens']],
     ['Automotive',['automotive','car','cars','vehicle','truck','motorcycle','motorbike','engine','driving']],
-    ['Books & Reading',['book','books','reading','novel','author','literature','book review']],
+    ['Books & Reading',['book','books','reading','novel','author','literature','book review','wimpy kid','diary of a wimpy kid','greg heffley','jeff kinney','graphic novel','comic book','book series']],
     ['Pets',['pets','pet','dog','dogs','cat','cats','puppy','kitten','animal']]
   ];
   const value=text.toLowerCase();
